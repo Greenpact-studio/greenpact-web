@@ -67,7 +67,7 @@ export function LimitesPlanetaires() {
   }, []);
 
   return (
-    <div ref={racine} className={styles.roue} onMouseLeave={() => setActif(null)}>
+    <div ref={racine} className={styles.roue} onPointerLeave={(e) => e.pointerType === "mouse" && setActif(null)}>
       <svg viewBox="0 0 400 400" role="img" aria-label="Roue des limites planétaires : sept secteurs dépassent le cercle de sécurité, deux restent à l'intérieur, un dixième est à l'étude.">
         {LIMITES.map((l, i) => {
           const largeur = l.etat === "etude" ? ANGLE_ETUDE : ANGLE;
@@ -81,7 +81,7 @@ export function LimitesPlanetaires() {
               data-secteur
               d={secteur(R_CENTRE + 6, rayon, a1, a2)}
               className={`${styles.secteur} ${styles[l.etat]} ${actif === l.id ? styles.actif : actif ? styles.attenue : ""}`}
-              onMouseEnter={() => setActif(l.id)}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setActif(l.id)}
               onClick={() => setActif(l.id)}
             />
           );

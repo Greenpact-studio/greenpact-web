@@ -54,15 +54,12 @@ export function Bascule() {
     <section ref={racine} className={`section sur-vert ${styles.bascule}`} aria-labelledby="bascule-titre">
       <div className="conteneur">
         <div className={styles.tete}>
-          <div>
-            <h2 id="bascule-titre">Le monde a basculé.</h2>
-            <p className={styles.limitesTexte}>
-              <span className={styles.grand}>7</span> limites planétaires sur 9 sont franchies.
-            </p>
-            <p className={styles.consigne}>Survolez la roue pour découvrir chaque limite. Au-delà du cercle, la limite est franchie.</p>
-            <p className={`small ${styles.sourceRoue}`}>Source : Stockholm Resilience Centre, Planetary Health Check 2025.</p>
-          </div>
+          <h2 id="bascule-titre">Le monde a basculé.</h2>
+          <p className={styles.limitesTexte}>
+            <span className={styles.grand}>7 sur 9</span> limites planétaires franchies.
+          </p>
           <LimitesPlanetaires />
+          <p className={`small ${styles.sourceRoue}`}>Source : Stockholm Resilience Centre, Planetary Health Check 2025.</p>
         </div>
 
         <div className={styles.projections}>

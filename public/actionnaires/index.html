@@ -1161,10 +1161,11 @@ function route(){
 }
 window.addEventListener("hashchange", route);
 
-/* Fiche : une seule date, celle de la dernière modification (fiche ou une de ses nouvelles). */
+/* Fiche : une seule date, celle de la dernière modification (fiche, chiffres venus de Notion
+   (« majLe » de la collection detentions, cf. scripts/sync-detentions.mjs) ou une de ses nouvelles). */
 function majFiche(h,nws){
   const f=d=>esc(dFmt(d,{day:"numeric",month:"long",year:"numeric"}));
-  const dates=[(S.maj||{})["holdings/"+h.id],...nws.map(n=>(S.maj||{})["news/"+n.id]||n.date)].filter(Boolean).sort();
+  const dates=[(S.maj||{})["holdings/"+h.id],((S.detentions||{})[h.id]||{}).majLe,...nws.map(n=>(S.maj||{})["news/"+n.id]||n.date)].filter(Boolean).sort();
   const maj=dates.at(-1)||h.dataAsOf;
   if(!maj) return "";
   return `<p class="note" style="margin:0">Mis à jour le ${f(maj)}.${h.method?` Valorisation : ${esc(h.method)}.`:""}</p>`;

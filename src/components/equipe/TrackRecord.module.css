@@ -2,41 +2,93 @@
   display: grid;
 }
 .ligne {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: baseline;
-  gap: 2rem;
-  padding: clamp(1.1rem, 2.2vw, 1.8rem) 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 3rem);
+}
+.chiffre {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  max-width: none;
+  cursor: default;
+  transition: opacity 0.4s var(--ease);
 }
 .nombre {
-  font-size: clamp(3rem, 7vw, 6.4rem);
+  font-size: clamp(1.7rem, 6.4vw, 6rem);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .texte {
-  font-size: var(--t-h3);
+  font-size: clamp(0.8rem, 1.3vw, 1.05rem);
+  font-weight: 300;
+  color: var(--vert-70);
+  max-width: 18rem;
+}
+/* chaque chiffre reprend la teinte de sa partie du schéma */
+.ventures .nombre {
+  color: var(--vert-55);
+}
+
+.schema {
+  display: block;
+  width: 100%;
+  height: clamp(7rem, 14vw, 11rem);
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  overflow: visible;
+}
+.schema g,
+.socle {
+  transition: opacity 0.4s var(--ease);
+}
+.trait {
+  stroke: var(--vert-55);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.exit {
+  stroke: var(--vert);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+.socle {
+  fill: var(--vert);
+}
+.attenue {
+  opacity: 0.18;
+}
+.actif {
+  opacity: 1;
+}
+
+.pied {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem 2rem;
+  margin-top: clamp(1.8rem, 3.5vw, 2.6rem);
+}
+.legende {
+  font-size: var(--t-small);
+  color: var(--vert-55);
+}
+.equipes {
+  font-size: var(--t-lead);
   font-weight: 300;
   color: var(--vert-70);
 }
-.filet {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--vert-15);
-  transform-origin: 0 50%;
-}
-.equipes {
-  margin-top: clamp(1.8rem, 3.5vw, 2.8rem);
-  color: var(--vert-70);
-}
-@media (max-width: 700px) {
-  .ligne {
-    grid-template-columns: 1fr;
-    gap: 0.4rem;
+@media (max-width: 600px) {
+  .texte {
+    font-size: 0.72rem;
+  }
+  .trait {
+    stroke-width: 1.2;
+  }
+  .exit {
+    stroke-width: 2;
   }
 }

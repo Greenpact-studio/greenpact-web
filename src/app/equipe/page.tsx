@@ -18,7 +18,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={filAriane("/equipe/")} />
-      <EnTetePage titre="Équipe">
+      <EnTetePage masque titre="Équipe">
         <TrackRecord />
       </EnTetePage>
 

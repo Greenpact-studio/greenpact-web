@@ -50,7 +50,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={filAriane("/devenir-investisseur/")} />
-      <EnTetePage titre="Devenir investisseur" />
+      <EnTetePage masque titre="Devenir investisseur" />
 
       {/* Pourquoi nous rejoindre */}
       <section className="conteneur section" style={{ paddingTop: 0 }} aria-labelledby="pourquoi-titre">

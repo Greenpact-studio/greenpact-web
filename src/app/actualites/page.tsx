@@ -196,7 +196,7 @@ export default async function Page() {
   return (
     <>
       <JsonLd data={filAriane("/actualites/")} />
-      <EnTetePage titre="Médias" />
+      <EnTetePage masque titre="Médias" />
       <section className="conteneur" style={{ paddingBottom: "var(--section)" }}>
         <Onglets onglets={onglets} styles={styles} />
       </section>

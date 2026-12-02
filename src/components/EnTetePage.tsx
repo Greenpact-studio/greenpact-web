@@ -12,8 +12,19 @@ gsap.registerPlugin(ScrollTrigger);
  * de leur masque, trait qui se dessine sur toute la largeur, puis le titre
  * s'allège au défilement pour laisser place au contenu.
  * `intro` reste disponible (texte court), `children` s'affiche sous le trait.
+ * Avec `masque`, seul un espace sous la barre de navigation est rendu.
  */
-export function EnTetePage({ titre, intro, children }: { titre: string; intro?: string; children?: ReactNode }) {
+export function EnTetePage({
+  titre,
+  intro,
+  children,
+  masque = false,
+}: {
+  titre: string;
+  intro?: string;
+  children?: ReactNode;
+  masque?: boolean;
+}) {
   const racine = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -37,6 +48,16 @@ export function EnTetePage({ titre, intro, children }: { titre: string; intro?: 
   }, []);
 
   const mots = titre.split(" ");
+
+  // Titre masqué : la page commence directement par son contenu,
+  // le h1 reste pour les moteurs et les lecteurs d'écran.
+  if (masque)
+    return (
+      <section className={`conteneur ${styles.depart}`}>
+        <h1 className="sr-only">{titre}</h1>
+        {children}
+      </section>
+    );
 
   return (
     <section ref={racine} className={`conteneur ${styles.entete}`}>

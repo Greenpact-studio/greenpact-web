@@ -22,7 +22,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={filAriane("/portfolio/")} />
-      <EnTetePage titre="Portfolio" />
+      <EnTetePage masque titre="Portfolio" />
 
       {/* 7.1 Participations directes */}
       <section className={styles.directes} aria-labelledby="dir-titre">

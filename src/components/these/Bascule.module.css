@@ -6,7 +6,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 3rem;
   align-items: center;
-  margin-bottom: clamp(3rem, 7vw, 6rem);
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
 }
 .limitesTexte {
   font-size: var(--t-lead);
@@ -19,26 +19,6 @@
   line-height: 1;
   letter-spacing: -0.04em;
 }
-.cercles {
-  display: flex;
-  gap: 0.6rem;
-  margin-top: 1.5rem;
-}
-.cercle {
-  width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 50%;
-  border: 1px solid var(--clair-60);
-  display: grid;
-  place-items: center;
-}
-.plein {
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 50%;
-  background: var(--clair);
-}
-
 .projections {
   padding: clamp(2rem, 4vw, 3.5rem);
   border: 1px solid var(--clair-15);

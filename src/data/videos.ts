@@ -3,7 +3,7 @@
 // Pour en ajouter une : une ligne ici, avec l'identifiant YouTube (après « v= »).
 
 export type Video = {
-  id: string; // ancre : /portfolio/#video-revalue
+  id: string; // identifiant unique de la vidéo
   startup: string;
   studio: string;
   youtubeId: string;

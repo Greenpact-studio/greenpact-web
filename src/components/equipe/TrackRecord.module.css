@@ -1,6 +1,3 @@
-.registre {
-  display: grid;
-}
 .ligne {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -11,8 +8,6 @@
   align-content: start;
   gap: 0.5rem;
   max-width: none;
-  cursor: default;
-  transition: opacity 0.4s var(--ease);
 }
 .nombre {
   font-size: clamp(1.7rem, 6.4vw, 6rem);
@@ -28,67 +23,8 @@
   color: var(--vert-70);
   max-width: 18rem;
 }
-/* chaque chiffre reprend la teinte de sa partie du schéma */
-.ventures .nombre {
-  color: var(--vert-55);
-}
-
-.schema {
-  display: block;
-  width: 100%;
-  height: clamp(7rem, 14vw, 11rem);
-  margin-top: clamp(2rem, 4vw, 3.5rem);
-  overflow: visible;
-}
-.schema g,
-.socle {
-  transition: opacity 0.4s var(--ease);
-}
-.trait {
-  stroke: var(--vert-55);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-.exit {
-  stroke: var(--vert);
-  stroke-width: 3;
-  vector-effect: non-scaling-stroke;
-}
-.socle {
-  fill: var(--vert);
-}
-.attenue {
-  opacity: 0.18;
-}
-.actif {
-  opacity: 1;
-}
-
-.pied {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.8rem 2rem;
-  margin-top: clamp(1.8rem, 3.5vw, 2.6rem);
-}
-.legende {
-  font-size: var(--t-small);
-  color: var(--vert-55);
-}
-.equipes {
-  font-size: var(--t-lead);
-  font-weight: 300;
-  color: var(--vert-70);
-}
 @media (max-width: 600px) {
   .texte {
     font-size: 0.72rem;
-  }
-  .trait {
-    stroke-width: 1.2;
-  }
-  .exit {
-    stroke-width: 2;
   }
 }

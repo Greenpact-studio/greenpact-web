@@ -1,0 +1,42 @@
+.registre {
+  display: grid;
+}
+.ligne {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: baseline;
+  gap: 2rem;
+  padding: clamp(1.1rem, 2.2vw, 1.8rem) 0;
+}
+.nombre {
+  font-size: clamp(3rem, 7vw, 6.4rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.texte {
+  font-size: var(--t-h3);
+  font-weight: 300;
+  color: var(--vert-70);
+}
+.filet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--vert-15);
+  transform-origin: 0 50%;
+}
+.equipes {
+  margin-top: clamp(1.8rem, 3.5vw, 2.8rem);
+  color: var(--vert-70);
+}
+@media (max-width: 700px) {
+  .ligne {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}

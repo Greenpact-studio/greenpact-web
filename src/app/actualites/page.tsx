@@ -196,7 +196,7 @@ export default async function Page() {
   return (
     <>
       <JsonLd data={filAriane("/actualites/")} />
-      <EnTetePage titre="Médias" intro="Vidéos des participations, articles, podcast REGEN, apparitions et publications LinkedIn de Greenpact." />
+      <EnTetePage titre="Médias" />
       <section className="conteneur" style={{ paddingBottom: "var(--section)" }}>
         <Onglets onglets={onglets} styles={styles} />
       </section>

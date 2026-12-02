@@ -75,5 +75,3 @@ export const EQUIPE: Groupe[] = [
   },
 ];
 
-export const TRACK_RECORD =
-  "+100 ventures co-fondées et financées, 28 exits à date, 150 M€ gérés dans des fonds et studios. Des équipes mixant entrepreneurs, opérationnels et VC.";

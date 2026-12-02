@@ -1,10 +1,37 @@
 .entete {
-  padding-top: calc(var(--header-h) + clamp(4rem, 9vw, 8rem));
+  padding-top: calc(var(--header-h) + clamp(3.5rem, 8vw, 7rem));
   padding-bottom: clamp(3rem, 6vw, 5rem);
 }
-.entete h1 {
-  max-width: 14ch;
+.titre {
+  font-size: clamp(3rem, 8.4vw, 8.6rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  will-change: transform, opacity;
 }
-.intro {
-  margin-top: 2rem;
+.mot {
+  display: inline-block;
+  white-space: pre;
+}
+.masque {
+  display: inline-block;
+  overflow: hidden;
+  /* marge basse pour ne pas couper les jambages (p, q, g) */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  vertical-align: bottom;
+}
+.lettre {
+  display: inline-block;
+  transform-origin: 0 100%;
+}
+.trait {
+  display: block;
+  height: 1px;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  background: var(--vert-30);
+  transform-origin: 0 50%;
+}
+.suite {
+  margin-top: clamp(2rem, 4vw, 3rem);
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { LimitesPlanetaires } from "./LimitesPlanetaires";
 import styles from "./Bascule.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,7 +18,7 @@ const PROJECTIONS = [
 ];
 
 /**
- * « Le monde a basculé » : 7 limites planétaires sur 9 franchies, puis les
+ * « Le monde a basculé » : 7 limites planétaires sur 9 franchies (roue interactive), puis les
  * projections 2050 animées comme une progression qui se dégrade au défilement
  * (les chiffres montent, les jauges se remplissent, l'ensemble s'assombrit).
  */
@@ -29,15 +30,6 @@ export function Bascule() {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const q = gsap.utils.selector(racine);
-        // Limites planétaires : 9 cercles, 7 se remplissent un à un
-        gsap.from(q("[data-limite='franchie']"), {
-          scale: 0.2,
-          opacity: 0,
-          duration: 0.6,
-          stagger: 0.12,
-          ease: "back.out(2)",
-          scrollTrigger: { trigger: q(`.${styles.limites}`)[0], start: "top 75%", once: true },
-        });
         // Projections : jauges + compteurs scrubbés sur le défilement
         const jauges = q<HTMLElement>("[data-jauge]");
         const nombres = q<HTMLElement>("[data-nombre]");
@@ -63,18 +55,11 @@ export function Bascule() {
       <div className="conteneur">
         <div className={styles.tete}>
           <h2 id="bascule-titre">Le monde a basculé.</h2>
-          <div className={styles.limites} aria-label="7 limites planétaires sur 9 sont franchies">
-            <p className={styles.limitesTexte}>
-              <span className={styles.grand}>7</span> limites planétaires sur 9 sont franchies.
-            </p>
-            <div className={styles.cercles} aria-hidden>
-              {Array.from({ length: 9 }).map((_, i) => (
-                <span key={i} className={styles.cercle}>
-                  {i < 7 && <span data-limite="franchie" className={styles.plein} />}
-                </span>
-              ))}
-            </div>
-          </div>
+          <p className={styles.limitesTexte}>
+            <span className={styles.grand}>7 sur 9</span> limites planétaires franchies.
+          </p>
+          <LimitesPlanetaires />
+          <p className={`small ${styles.sourceRoue}`}>Source : Stockholm Resilience Centre, Planetary Health Check 2025.</p>
         </div>
 
         <div className={styles.projections}>

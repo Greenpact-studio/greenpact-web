@@ -3,40 +3,26 @@
 }
 .tete {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3rem;
-  align-items: center;
-  margin-bottom: clamp(3rem, 7vw, 6rem);
+  justify-items: center;
+  text-align: center;
+  margin-bottom: clamp(3.5rem, 7vw, 6rem);
 }
 .limitesTexte {
+  margin: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(2.5rem, 5vw, 4rem);
   font-size: var(--t-lead);
-  max-width: 22ch;
 }
 .grand {
   display: block;
+  margin-bottom: 0.5rem;
   font-size: clamp(4rem, 9vw, 7rem);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.04em;
 }
-.cercles {
-  display: flex;
-  gap: 0.6rem;
-  margin-top: 1.5rem;
-}
-.cercle {
-  width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 50%;
-  border: 1px solid var(--clair-60);
-  display: grid;
-  place-items: center;
-}
-.plein {
-  width: 0.9rem;
-  height: 0.9rem;
-  border-radius: 50%;
-  background: var(--clair);
+.sourceRoue {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  font-size: 0.72rem;
+  color: var(--clair-60);
 }
 
 .projections {
@@ -82,7 +68,6 @@
   color: var(--clair-60);
 }
 @media (max-width: 800px) {
-  .tete,
   .grille {
     grid-template-columns: 1fr;
   }

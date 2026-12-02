@@ -1,0 +1,104 @@
+.roue {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+.roue svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.secteur {
+  fill: var(--clair);
+  cursor: pointer;
+  transform-box: view-box;
+  transform-origin: 200px 200px;
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+}
+.franchie {
+  opacity: 0.66;
+}
+.respectee {
+  opacity: 0.3;
+}
+.etude {
+  fill: transparent;
+  stroke: var(--clair);
+  stroke-width: 1.2;
+  animation: respiration 3.2s ease-in-out infinite;
+}
+@keyframes respiration {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+.actif {
+  opacity: 1;
+  transform: scale(1.05);
+  animation: none;
+}
+.etude.actif {
+  fill: rgba(var(--clair-rgb), 0.18);
+}
+.attenue {
+  opacity: 0.14;
+  animation: none;
+}
+
+.seuil {
+  fill: none;
+  stroke: var(--clair);
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+.centre {
+  fill: var(--vert);
+  stroke: var(--clair-30);
+  stroke-width: 1;
+}
+
+/* Texte au centre de la roue */
+.centreTexte {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.apparition {
+  display: grid;
+  gap: 0.35rem;
+  width: 30%;
+  text-align: center;
+  animation: apparition 0.4s var(--ease);
+}
+@keyframes apparition {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.nom {
+  font-size: clamp(0.85rem, 1.6vw, 1.05rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.mots {
+  font-size: clamp(0.68rem, 1.1vw, 0.78rem);
+  line-height: 1.35;
+  color: var(--clair-80);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etude {
+    animation: none;
+    opacity: 0.6;
+  }
+}

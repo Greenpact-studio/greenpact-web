@@ -2117,6 +2117,9 @@ function applyData(d){
     const I=d.impact||{};
     S.holdings=S.holdings.map(h=>{ const i=I[h.id]; if(!i) return h;
       return {...h, ...(i.figure?{impactFigure:i.figure,impactLabel:String(i.label||"").replace(/^(\p{Lu})(?=\p{Ll})/u,c=>c.toLowerCase()),proof:i.proof}:{}), ...((i.kpis||[]).length?{kpis:i.kpis}:{})}; });
+    // Chiffres des startups des studios (investi, valeur, multiple, date) : base Notion « 📊 Détentions
+    // Greenpact », vue « Suivi trimestriel » (collection « detentions », voir scripts/sync-detentions.mjs).
+    S.holdings=S.holdings.map(h=>{ const f=((d.detentions||{})[h.id]||{}).fiche; return f?{...h,...f}:h; });
     S.news=arr(d.news).sort(by("date","desc")); S.articles=arr(d.articles).sort(by("date","desc"));
     S.events=avecEvenementsAjoutes(arr(d.events)).sort(by("date","asc")); S.editions=arr(d.editions).sort(by("sentAt","desc"));
     S.detentions=d.detentions||{}; S.kpis=(d.finance||{}).kpis||null;

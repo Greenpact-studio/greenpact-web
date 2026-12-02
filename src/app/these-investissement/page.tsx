@@ -21,7 +21,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={filAriane("/these-investissement/")} />
-      <EnTetePage titre="Thèse d'investissement" intro="Pourquoi et où nous investissons." />
+      <EnTetePage masque titre="Thèse d'investissement" />
 
       {/* L'économie réelle pèse lourd */}
       <section className="conteneur section" style={{ paddingTop: 0 }} aria-labelledby="eco-titre">

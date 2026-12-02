@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { TrackRecord } from "@/components/equipe/TrackRecord";
 import { EnTetePage } from "@/components/EnTetePage";
 import { JsonLd } from "@/components/JsonLd";
 import { filAriane } from "@/data/seo";
 import { Reveal } from "@/components/Reveal";
-import { EQUIPE, TRACK_RECORD, type Personne } from "@/data/equipe";
+import { EQUIPE, type Personne } from "@/data/equipe";
 import styles from "./equipe.module.css";
 
 export const metadata: Metadata = {
@@ -17,7 +18,9 @@ export default function Page() {
   return (
     <>
       <JsonLd data={filAriane("/equipe/")} />
-      <EnTetePage titre="Équipe" intro={TRACK_RECORD} />
+      <EnTetePage masque titre="Équipe">
+        <TrackRecord />
+      </EnTetePage>
 
       {EQUIPE.map((g) => (
         <section key={g.id} className={`${styles.groupe} ${styles[g.id]}`} aria-labelledby={`g-${g.id}`}>

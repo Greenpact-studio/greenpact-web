@@ -1,0 +1,30 @@
+.ligne {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 3rem);
+}
+.chiffre {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  max-width: none;
+}
+.nombre {
+  font-size: clamp(1.7rem, 6.4vw, 6rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.texte {
+  font-size: clamp(0.8rem, 1.3vw, 1.05rem);
+  font-weight: 300;
+  color: var(--vert-70);
+  max-width: 18rem;
+}
+@media (max-width: 600px) {
+  .texte {
+    font-size: 0.72rem;
+  }
+}

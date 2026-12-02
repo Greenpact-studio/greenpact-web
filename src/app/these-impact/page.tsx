@@ -34,7 +34,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={filAriane("/these-impact/")} />
-      <EnTetePage titre="Thèse d'impact" intro="Démarche et résultats d'impact." />
+      <EnTetePage masque titre="Thèse d'impact" />
 
       {/* Impact by design */}
       <section className="conteneur section" style={{ paddingTop: 0 }} aria-labelledby="ibd-titre">

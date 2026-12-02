@@ -1,143 +1,104 @@
-.module {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  gap: clamp(2rem, 5vw, 5rem);
-  align-items: center;
-  margin-bottom: clamp(3rem, 7vw, 6rem);
+.roue {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
 }
-
-/* Roue */
 .roue svg {
   display: block;
   width: 100%;
-  max-width: 30rem;
   height: auto;
-  margin: 0 auto;
   overflow: visible;
 }
+
 .secteur {
   fill: var(--clair);
   cursor: pointer;
-  transition: opacity 0.4s var(--ease), fill 0.4s var(--ease);
+  transform-box: view-box;
+  transform-origin: 200px 200px;
+  transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
 }
 .franchie {
-  opacity: 0.62;
+  opacity: 0.66;
 }
 .respectee {
   opacity: 0.3;
 }
-.secteurActif {
+.etude {
+  fill: transparent;
+  stroke: var(--clair);
+  stroke-width: 1.2;
+  animation: respiration 3.2s ease-in-out infinite;
+}
+@keyframes respiration {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+.actif {
   opacity: 1;
+  transform: scale(1.05);
+  animation: none;
 }
-.secteurAttenue {
-  opacity: 0.16;
+.etude.actif {
+  fill: rgba(var(--clair-rgb), 0.18);
 }
+.attenue {
+  opacity: 0.14;
+  animation: none;
+}
+
 .seuil {
   fill: none;
   stroke: var(--clair);
-  stroke-width: 1.5;
+  stroke-width: 1.6;
   pointer-events: none;
-  transition: stroke-width 0.4s var(--ease);
-}
-.seuilEtude {
-  stroke-width: 3;
 }
 .centre {
   fill: var(--vert);
-  stroke: var(--clair-60);
+  stroke: var(--clair-30);
   stroke-width: 1;
-  pointer-events: none;
-}
-.legende {
-  margin: 1.5rem auto 0;
-  max-width: 30rem;
-  color: var(--clair-60);
-  font-size: var(--t-small);
-  text-align: center;
 }
 
-/* Panneau explicatif */
-.intro {
-  font-size: var(--t-lead);
-  max-width: var(--mesure);
-}
-.groupes {
+/* Texte au centre de la roue */
+.centreTexte {
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem;
-  margin-top: 2rem;
+  place-items: center;
+  pointer-events: none;
 }
-.groupeTitre {
-  margin-bottom: 0.4rem;
-  color: var(--clair-60);
-  font-size: var(--t-small);
+.apparition {
+  display: grid;
+  gap: 0.35rem;
+  width: 30%;
+  text-align: center;
+  animation: apparition 0.4s var(--ease);
 }
-.groupeEtude {
-  margin-top: 1.6rem;
+@keyframes apparition {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
-.liste {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--clair-15);
-}
-.liste li {
-  border-bottom: 1px solid var(--clair-15);
-}
-.choix {
-  width: 100%;
-  padding: 0.55rem 0;
-  text-align: left;
-  font: inherit;
-  font-size: var(--t-small);
-  color: var(--clair);
-  background: none;
-  border: 0;
-  cursor: pointer;
-  transition: color 0.3s var(--ease);
-}
-.choixRespecte {
-  color: var(--clair-60);
-}
-.choix:hover,
-.choix[aria-pressed="true"] {
-  color: var(--clair);
-  font-weight: 500;
-}
-.fiche {
-  margin-top: 2rem;
-  min-height: 9.5rem;
-}
-.ficheNom {
-  font-size: var(--t-h3);
+.nom {
+  font-size: clamp(0.85rem, 1.6vw, 1.05rem);
   font-weight: 500;
   line-height: 1.2;
 }
-.ficheEtat {
-  margin-top: 0.4rem;
-  color: var(--clair-60);
-  font-size: var(--t-small);
-}
-.ficheTexte {
-  margin-top: 0.9rem;
-  max-width: var(--mesure);
+.mots {
+  font-size: clamp(0.68rem, 1.1vw, 0.78rem);
+  line-height: 1.35;
   color: var(--clair-80);
 }
-.source {
-  margin-top: 1.5rem;
-  color: var(--clair-60);
-}
 
-@media (max-width: 900px) {
-  .module {
-    grid-template-columns: 1fr;
-  }
-  .roue svg {
-    max-width: 22rem;
-  }
-}
-@media (max-width: 480px) {
-  .groupes {
-    grid-template-columns: 1fr;
+@media (prefers-reduced-motion: reduce) {
+  .etude {
+    animation: none;
+    opacity: 0.6;
   }
 }

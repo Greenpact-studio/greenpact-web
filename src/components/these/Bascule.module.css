@@ -9,6 +9,7 @@
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
 }
 .limitesTexte {
+  margin-top: 2rem;
   font-size: var(--t-lead);
   max-width: 22ch;
 }
@@ -19,6 +20,25 @@
   line-height: 1;
   letter-spacing: -0.04em;
 }
+.consigne {
+  margin-top: 2rem;
+  max-width: 26rem;
+  color: var(--clair-80);
+}
+.sourceRoue {
+  margin-top: 0.6rem;
+  color: var(--clair-60);
+}
+@media (hover: none) {
+  .consigne {
+    font-size: 0;
+  }
+  .consigne::after {
+    content: "Touchez la roue pour découvrir chaque limite. Au-delà du cercle, la limite est franchie.";
+    font-size: var(--t-body);
+  }
+}
+
 .projections {
   padding: clamp(2rem, 4vw, 3.5rem);
   border: 1px solid var(--clair-15);

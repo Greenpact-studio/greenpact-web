@@ -2108,6 +2108,14 @@ function docSub(path,cb){ S.db.doc(path).onSnapshot(s=>{ cb(s.exists?s.data():nu
 /* Événements ajoutés à l'agenda en attendant leur saisie dans la base (même id : pas de doublon). */
 const EVENEMENTS_AJOUTES=[{id:"cercle-visio-2026-11-10", date:"2026-11-10", time:"18h à 21h", place:"En visioconférence", title:"Cercle Greenpacter en visioconférence", description:"Pour celles et ceux qui n'ont pas pu assister à la présentation du 8 octobre au Chalet du Parc.", link:"https://meet.google.com/htr-vcuv-ggz", createdAt:"2026-10-28T09:00:00.000Z"}];
 const avecEvenementsAjoutes = l => l.map(x=>{ const a=EVENEMENTS_AJOUTES.find(e=>e.id===x.id); return a&&!x.link?{...x,link:a.link}:x; }).concat(EVENEMENTS_AJOUTES.filter(e=>!l.some(x=>x.id===e.id)));
+/* Stade affiché : celui de Notion (Détentions). Le texte détaillé de la fiche est gardé tant qu'il
+   reste dans la même catégorie que le stade Notion (ex. « Pré-Seed (juin 2026) », « Série A de 10 M€
+   visée au T2 2027 » pour un Seed) ; si Notion change de catégorie, le stade Notion le remplace. */
+function stadeAffiche(texte,stade,phaseFiche,phaseNotion){
+  if(!stade) return null;
+  const n=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/^post-/,"").replace(/[^a-z]/g,"");
+  return texte && (n(texte).startsWith(n(stade)) || (phaseNotion && phaseFiche===phaseNotion)) ? texte : stade;
+}
 /* Remplit l'état à partir d'un objet { collection: { id: données } } (seed.json ou Supabase). */
 function applyData(d){
     const arr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v}));
@@ -2120,7 +2128,7 @@ function applyData(d){
       return {...h, ...(i.figure?{impactFigure:i.figure,impactLabel:String(i.label||"").replace(/^(\p{Lu})(?=\p{Ll})/u,c=>c.toLowerCase()),proof:i.proof}:{}), ...((i.kpis||[]).length?{kpis:i.kpis}:{})}; });
     // Chiffres des startups des studios (investi, valeur, multiple, date) : base Notion « 📊 Détentions
     // Greenpact », vue « Suivi trimestriel » (collection « detentions », voir scripts/sync-detentions.mjs).
-    S.holdings=S.holdings.map(h=>{ const f=((d.detentions||{})[h.id]||{}).fiche; return f?{...h,...f}:h; });
+    S.holdings=S.holdings.map(h=>{ const t=(d.detentions||{})[h.id]||{}, f=t.fiche; const s=stadeAffiche(h.stage,t.stade,h.phase,(f||{}).phase); return {...h,...(f||{}),...(s?{stage:s}:{})}; });
     S.news=arr(d.news).sort(by("date","desc")); S.articles=arr(d.articles).sort(by("date","desc"));
     S.events=avecEvenementsAjoutes(arr(d.events)).sort(by("date","asc")); S.editions=arr(d.editions).sort(by("sentAt","desc"));
     S.detentions=d.detentions||{}; S.kpis=(d.finance||{}).kpis||null;

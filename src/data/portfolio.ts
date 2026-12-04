@@ -74,7 +74,7 @@ export const STUDIOS: Studio[] = [
       { nom: "Mina", description: "Gestion de la supply chain et des transports.", url: "https://www.linkedin.com/company/minaflow/", logo: "mina.png" },
       { nom: "Sapiologie", description: "Éco-conception des produits.", url: "https://www.sapiologie.com", logo: "sapiologie.png" },
       { nom: "Reflect", description: "Achats d'énergie : factures, contrats, ordres d'achat, équilibrage.", url: "https://reflectenergy.com", logo: "reflect-v2.png" },
-      { nom: "Neutrogen", description: "Production de neutrons pour la fusion nucléaire, la transmutation de déchets nucléaires et les radio-isotopes médicaux.", logo: "neutrogen.png" }, // TODO URL
+      { nom: "Neutrogen", description: "Production de neutrons pour la fusion nucléaire, la transmutation de déchets nucléaires et les radio-isotopes médicaux.", logo: "neutrogen-v2.png" }, // TODO URL
     ],
   },
   {
@@ -88,7 +88,7 @@ export const STUDIOS: Studio[] = [
       { nom: "Bluefins", description: "Foil propulsif pour le transport maritime.", url: "https://bluefins-systems.com", logo: "bluefins.png" },
       { nom: "Aqua Green Protect", description: "Glu contre les cicadelles et mousse antigel pour protéger vignes et vergers.", logo: "aqua-green-protect.png", logoTaille: 1.5 }, // TODO URL
       { nom: "CaliCO₂", description: "Captation des émissions carbone dans les fumées industrielles.", url: "https://www.linkedin.com/company/calico2company/", logo: "calico2.png" },
-      { nom: "Thermia", description: "Fluides thermiques sans PFAS, conçus par IA, pour réduire la consommation énergétique des datacenters." }, // TODO URL et logo (l'ancien logo « thermal AI » ne correspond plus au nom)
+      { nom: "Thermia", description: "Fluides thermiques sans PFAS, conçus par IA, pour réduire la consommation énergétique des datacenters.", url: "https://www.thermia.ai", logo: "thermia.png" },
       { nom: "Ayakem", description: "Mousses et isolants biosourcés à partir de résidus de bois.", url: "https://www.linkedin.com/company/ayakem/", logo: "ayakem-v2.png" },
       { nom: "WatAO", description: "Destruction des PFAS dans l'eau.", url: "https://www.linkedin.com/company/watao/", logo: "watao.png" },
       { nom: "Cedrus", description: "Audit et étude énergétiques de bâtiments.", url: "https://cedrus.solutions", logo: "cedrus-v2.png" },

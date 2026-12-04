@@ -1,4 +1,7 @@
 .recit {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background: var(--vert);
   color: var(--clair);
   min-height: 100svh;
@@ -6,15 +9,65 @@
   align-items: center;
   padding-block: calc(var(--header-h) + 2rem) clamp(3rem, 6vh, 5rem);
 }
+/* Profondeur : deux nappes de lumière douces derrière le schéma */
+.fond {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 72% 30%, rgba(142, 202, 169, 0.16), transparent 70%),
+    radial-gradient(45% 40% at 78% 92%, rgba(142, 202, 169, 0.1), transparent 70%),
+    radial-gradient(50% 60% at 8% 80%, rgba(0, 0, 0, 0.18), transparent 70%);
+}
 .grille {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: clamp(2.5rem, 6vw, 6rem);
   align-items: center;
 }
+
+/* Côté texte : un repère d'étape au-dessus du récit */
+.progres {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 18rem;
+  margin-bottom: clamp(1.75rem, 3.5vh, 2.5rem);
+}
+.progres ol {
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.numero {
+  font-size: var(--t-small);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--clair);
+}
+.rail {
+  position: relative;
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--clair-15);
+  overflow: hidden;
+}
+.jauge {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #8ecaa9, var(--clair));
+  border-radius: inherit;
+}
+
 .pile {
   position: relative;
-  min-height: 30rem;
+  min-height: 27rem;
 }
 .etape {
   position: absolute;
@@ -45,72 +98,113 @@
 .schema svg {
   width: 100%;
   height: auto;
-  max-height: 78svh;
+  max-height: 80svh;
   overflow: visible;
   font-family: var(--font);
 }
 
-/* Traits : un seul trait fin et régulier */
-.ligne {
+/* ─── Schéma ─── */
+.topo {
+  fill: none;
+  stroke: var(--clair-15);
+  stroke-width: 1;
+}
+.anneau {
   stroke: var(--clair-60);
   stroke-width: 1.2;
+}
+.lien {
+  fill: none;
+  stroke: rgba(var(--clair-rgb), 0.45);
+  stroke-width: 1;
   stroke-linecap: round;
 }
-.socle {
-  stroke: var(--clair);
-  stroke-width: 1.6;
+.entrepreneur {
+  fill: var(--clair);
+}
+/* Grains de lumière qui parcourent les branches */
+.flux {
+  stroke: #ffffff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 31.9;
+  opacity: 0.9;
+}
+.tige {
+  stroke: rgba(var(--clair-rgb), 0.38);
+  stroke-width: 1;
   stroke-linecap: round;
 }
-.schema :global(.gp-anneau) {
-  stroke: var(--clair);
-  stroke-width: 1.6;
+.descente {
+  stroke: rgba(142, 202, 169, 0.55);
+  stroke-width: 1.4;
+  stroke-linecap: round;
 }
-.schema :global(.gp-coeur) {
-  fill: var(--clair);
-}
-.plein {
-  fill: var(--clair);
+.strate {
+  fill: none;
+  stroke: rgba(142, 202, 169, 0.18);
+  stroke-width: 1;
 }
 
-/* Textes du schéma */
 .nomGp {
   fill: var(--vert);
-  font-size: 17px;
-  font-weight: 500;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
-.blocPlein {
-  fill: var(--clair);
+
+/* Cartes : volume clair pour les studios, verre dépoli pour les participations directes */
+.verre {
+  stroke: rgba(var(--clair-rgb), 0.45);
+  stroke-width: 1;
 }
-.blocVide {
-  fill: var(--vert);
-  stroke: var(--clair);
-  stroke-width: 1.2;
+.reflet {
+  fill: #ffffff;
+  opacity: 0.35;
 }
-.titreBloc,
-.titreBlocClair {
+.refletVerre {
+  fill: #ffffff;
+  opacity: 0.05;
+}
+.pastille {
+  fill: #2f7a52;
+}
+.pastilleClaire {
+  fill: #8ecaa9;
+}
+.titreCarte,
+.titreCarteClair {
   font-size: 14.5px;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
-.titreBloc {
+.titreCarte {
   fill: var(--vert);
 }
-.titreBlocClair {
+.titreCarteClair {
   fill: var(--clair);
 }
-.sousBloc,
-.sousBlocClair {
-  font-size: 11px;
+.sousCarte,
+.sousCarteClair {
+  font-size: 10.5px;
   font-weight: 400;
 }
-.sousBloc {
+.sousCarte {
   fill: var(--vert-70);
 }
-.sousBlocClair {
+.sousCarteClair {
   fill: var(--clair-60);
+}
+
+/* Piliers posés sur le sol */
+.pilierFond {
+  fill: rgba(var(--clair-rgb), 0.08);
+  stroke: rgba(var(--clair-rgb), 0.35);
+  stroke-width: 1;
 }
 .pilier {
   fill: var(--clair);
-  font-size: 16px;
+  font-size: 13.5px;
   font-weight: 500;
 }
 
@@ -122,6 +216,9 @@
   }
   .grille {
     grid-template-columns: 1fr;
+  }
+  .progres {
+    display: none;
   }
   .pile {
     min-height: 0;
@@ -144,6 +241,9 @@
 @media (prefers-reduced-motion: reduce) {
   .recit {
     min-height: 0;
+  }
+  .progres {
+    display: none;
   }
   .pile {
     min-height: 0;

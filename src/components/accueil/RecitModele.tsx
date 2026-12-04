@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { STUDIOS, DIRECTES } from "@/data/portfolio";
@@ -36,59 +36,67 @@ const ETAPES = [
   },
 ];
 
-/* ─── Géométrie du schéma (viewBox 600 × 540) ─── */
+/* ─── Géométrie (viewBox 600 × 520), même langage que la roue des limites planétaires ─── */
 const W = 600;
-const H = 540;
-const GP = { x: 300, y: 104, r: 44 };
-const ORBITE = 62; // anneau où se posent les entrepreneurs
-// 14 entrepreneurs, dispersés au départ, qui viennent former l'anneau Greenpact.
+const H = 520;
+const GP = { x: 300, y: 112 };
+const R_COEUR = 46; // disque central Greenpact
+const R_ANNEAU = [54, 76]; // anneau des associés : un secteur par entrepreneur
+const R_SEUIL = 86; // cercle fin qui referme l'ensemble
+const ECART = 1.6; // espace entre deux secteurs (degrés)
+
+// 14 entrepreneurs, dispersés au départ, qui viennent former l'anneau.
 const DEPARTS: [number, number][] = [
-  [64, 44], [150, 128], [36, 214], [226, 26], [528, 58], [470, 168], [566, 246],
-  [118, 312], [206, 396], [366, 432], [486, 372], [556, 446], [58, 438], [408, 262],
+  [70, 46], [152, 132], [42, 214], [228, 30], [524, 60], [470, 170], [560, 246],
+  [120, 314], [208, 392], [364, 428], [484, 366], [552, 440], [62, 432], [410, 262],
 ];
-const ANNEAU = DEPARTS.map((_, i) => {
-  const a = (i / DEPARTS.length) * Math.PI * 2 - Math.PI / 2;
-  return [GP.x + Math.cos(a) * ORBITE, GP.y + Math.sin(a) * ORBITE] as [number, number];
-});
+const N_ASSOCIES = DEPARTS.length;
+const PAS = 360 / N_ASSOCIES;
 
 // Trois branches : Hoji, participations directes, 4Elements.
 const COLONNES = [
-  { id: "hoji", x: 112, titre: "Hoji Ventures", sous: "Venture studio IA", n: STUDIOS[0].startups.length, plein: true },
-  { id: "directes", x: 300, titre: "En direct", sous: "Participations", n: DIRECTES.length, plein: false },
-  { id: "4elements", x: 488, titre: "4Elements", sous: "Venture studio deeptech", n: STUDIOS[1].startups.length, plein: true },
+  { id: "hoji", x: 112, titre: "Hoji Ventures", sous: "Venture studio IA", startups: STUDIOS[0].startups.map((s) => s.nom), plein: true },
+  { id: "directes", x: 300, titre: "En direct", sous: "Participations", startups: DIRECTES.map((s) => s.nom), plein: false },
+  { id: "4elements", x: 488, titre: "4Elements", sous: "Venture studio deeptech", startups: STUDIOS[1].startups.map((s) => s.nom), plein: true },
 ];
-const CARTE = { l: 178, h: 66, y: 218 };
-const PIED = CARTE.y + CARTE.h; // bas des cartes
-const EVENTAIL = 62; // rayon de l'éventail des startups
-const SOL_Y = 430; // ligne d'horizon de l'industrie durable
+const BLOC = { l: 172, h: 58, y: 226 };
+const FOURCHE_Y = 204; // barre horizontale qui distribue vers les trois blocs
+const EVENTAIL = { y: BLOC.y + BLOC.h + 20, r: [21, 60] }; // demi-roue des startups sous chaque bloc
+const SOCLE_Y = 420;
 const PILIERS = ["Compétitivité", "Souveraineté", "Durabilité"];
 
-/** Startups en éventail sous chaque carte (angles 28° → 152°, vers le bas). */
-function graines(x: number, n: number) {
-  return Array.from({ length: n }, (_, i) => {
-    const t = n === 1 ? 0.5 : i / (n - 1);
-    const a = ((28 + t * 124) * Math.PI) / 180;
-    return [x + Math.cos(a) * EVENTAIL, PIED + 10 + Math.sin(a) * EVENTAIL] as [number, number];
-  });
+function point(cx: number, cy: number, r: number, deg: number) {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [cx + r * Math.cos(a), cy + r * Math.sin(a)] as [number, number];
 }
+const f = (v: number) => v.toFixed(2);
+/** Secteur d'anneau entre les rayons r1 et r2, de l'angle a1 à a2 (0° = en haut, sens horaire). */
+function secteur(cx: number, cy: number, r1: number, r2: number, a1: number, a2: number) {
+  const [x1, y1] = point(cx, cy, r1, a1);
+  const [x2, y2] = point(cx, cy, r2, a1);
+  const [x3, y3] = point(cx, cy, r2, a2);
+  const [x4, y4] = point(cx, cy, r1, a2);
+  const grand = a2 - a1 > 180 ? 1 : 0;
+  return `M ${f(x1)} ${f(y1)} L ${f(x2)} ${f(y2)} A ${r2} ${r2} 0 ${grand} 1 ${f(x3)} ${f(y3)} L ${f(x4)} ${f(y4)} A ${r1} ${r1} 0 ${grand} 0 ${f(x1)} ${f(y1)} Z`;
+}
+/** Position d'arrivée de chaque entrepreneur : le milieu de son secteur. */
+const ARRIVEES = DEPARTS.map((_, i) => point(GP.x, GP.y, (R_ANNEAU[0] + R_ANNEAU[1]) / 2, i * PAS + PAS / 2));
 
-/** Branche courbe du cœur Greenpact vers le haut d'une carte. */
+/** Branche en équerre arrondie : du bas de l'anneau vers le haut d'un bloc. */
 function branche(x: number) {
-  if (x === GP.x) return `M${GP.x} ${GP.y + GP.r} C ${GP.x} ${GP.y + 100}, ${x} ${CARTE.y - 60}, ${x} ${CARTE.y}`;
+  const depart = `M ${GP.x} ${GP.y + R_SEUIL}`;
+  if (x === GP.x) return `${depart} V ${BLOC.y}`;
   const s = Math.sign(x - GP.x);
-  return `M${GP.x + s * 30} ${GP.y + 33} C ${GP.x + s * 70} ${GP.y + 92}, ${x} ${CARTE.y - 78}, ${x} ${CARTE.y}`;
+  const r = 14;
+  return `${depart} V ${FOURCHE_Y - r} Q ${GP.x} ${FOURCHE_Y}, ${GP.x + s * r} ${FOURCHE_Y} H ${x - s * r} Q ${x} ${FOURCHE_Y}, ${x} ${FOURCHE_Y + r} V ${BLOC.y}`;
 }
-
-/** Relief du sol : une onde douce sur toute la largeur, remplie jusqu'en bas. */
-const CRETE = `M0 ${SOL_Y + 6} C 90 ${SOL_Y - 14}, 190 ${SOL_Y + 18}, 300 ${SOL_Y} S 510 ${SOL_Y - 16}, ${W} ${SOL_Y + 4}`;
-const SOL = `${CRETE} L ${W} ${H} L 0 ${H} Z`;
 
 /**
  * Section épinglée : le schéma se construit pendant que les quatre étapes se succèdent.
- * Matière (trame, halos, dégradés), relief (cartes en volume, sol) et vie (orbite,
- * capital qui circule, halo qui respire) ; les boucles continues ne tournent que
- * lorsque la section est à l'écran. Sans animation (mobile ou prefers-reduced-motion),
- * les étapes sont empilées et le schéma est complet et immobile.
+ * Il reprend l'écriture de la page Thèse d'investissement : formes pleines en lin sur le
+ * vert, opacités graduées, secteurs d'anneau, jauge. Au survol, un secteur de startup
+ * s'avance et donne son nom. Sans animation (mobile ou prefers-reduced-motion), les étapes
+ * sont empilées et le schéma est complet.
  */
 export function RecitModele() {
   const racine = useRef<HTMLElement>(null);
@@ -96,6 +104,7 @@ export function RecitModele() {
   // dans un « pin-spacer », et React doit pouvoir retirer la section intacte au
   // changement de page (sinon : « removeChild » et « This page couldn't load »).
   const scene = useRef<HTMLDivElement>(null);
+  const [actif, setActif] = useState<string | null>(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -108,56 +117,22 @@ export function RecitModele() {
 
         q<SVGGeometryElement>(".trace").forEach((t) => {
           const L = t.getTotalLength();
-          // Masqué tant qu'il n'est pas tracé : sinon l'extrémité arrondie laisse un point visible.
           gsap.set(t, { strokeDasharray: L, strokeDashoffset: L, autoAlpha: 0 });
         });
-        gsap.set(etapes, { autoAlpha: 0, y: 24, filter: "blur(6px)" });
-        gsap.set(etapes[0], { autoAlpha: 1, y: 0, filter: "blur(0px)" });
+        gsap.set(etapes, { autoAlpha: 0, y: 24 });
+        gsap.set(etapes[0], { autoAlpha: 1, y: 0 });
         gsap.set(numeros, { opacity: 0.35 });
         gsap.set(numeros[0], { opacity: 1 });
-        gsap.set(q(".apparait"), { autoAlpha: 0 });
-        gsap.set(q(".carte"), { autoAlpha: 0, y: 18 });
-        gsap.set(q(".graine"), { scale: 0, transformOrigin: "50% 50%" });
-        gsap.set(q(".pilier"), { autoAlpha: 0, y: 14 });
-        gsap.set(q(".sol"), { autoAlpha: 0, y: 40 });
-
-        /* ─── Boucles continues : la vie du schéma, indépendante du défilement ─── */
-        const boucles = [
-          // Les entrepreneurs flottent, puis tournent en orbite autour de Greenpact.
-          ...q<SVGCircleElement>(".entrepreneur").map((p, i) =>
-            gsap.to(p, {
-              x: gsap.utils.random(-6, 6),
-              y: gsap.utils.random(-6, 6),
-              duration: gsap.utils.random(2.4, 3.6),
-              repeat: -1,
-              yoyo: true,
-              ease: "sine.inOut",
-              delay: i * 0.13,
-            }),
-          ),
-          gsap.to(q(".orbite"), { rotation: 360, svgOrigin: `${GP.x} ${GP.y}`, duration: 60, repeat: -1, ease: "none" }),
-          gsap.to(q(".topo-a"), { rotation: 360, svgOrigin: `${GP.x} ${GP.y}`, duration: 90, repeat: -1, ease: "none" }),
-          gsap.to(q(".topo-b"), { rotation: -360, svgOrigin: `${GP.x} ${GP.y}`, duration: 120, repeat: -1, ease: "none" }),
-          gsap.to(q(".halo"), { scale: 1.14, opacity: 0.55, svgOrigin: `${GP.x} ${GP.y}`, duration: 2.8, repeat: -1, yoyo: true, ease: "sine.inOut" }),
-          // Le capital circule : des grains de lumière parcourent les branches et descendent vers le sol.
-          gsap.to(q(".flux"), { strokeDashoffset: -64, duration: 2.2, repeat: -1, ease: "none" }),
-          gsap.to(q(".graine-lueur"), {
-            opacity: 0.25,
-            duration: 1.8,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-            stagger: { each: 0.12, from: "random" },
-          }),
-        ];
-        const vie = ScrollTrigger.create({
-          trigger: racine.current,
-          start: "top bottom",
-          end: "bottom top",
-          onToggle: (s) => boucles.forEach((b) => (s.isActive ? b.resume() : b.pause())),
+        gsap.set(q(".associe"), { scale: 0, svgOrigin: `${GP.x} ${GP.y}` });
+        gsap.set(q(".coeur"), { scale: 0, svgOrigin: `${GP.x} ${GP.y}` });
+        gsap.set(q(".nom-gp, .bloc, .pilier, .piste-socle"), { autoAlpha: 0 });
+        gsap.set(q(".bloc"), { y: 14 });
+        COLONNES.forEach((c) => {
+          gsap.set(q(`.eventail-${c.id} .startup`), { scale: 0, svgOrigin: `${c.x} ${EVENTAIL.y}` });
+          gsap.set(q(`.eventail-${c.id} .moyeu`), { scale: 0, svgOrigin: `${c.x} ${EVENTAIL.y}` });
         });
+        gsap.set(q(".jauge-socle"), { scaleX: 0, transformOrigin: "left center" });
 
-        /* ─── Récit au défilement ─── */
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: {
@@ -172,51 +147,41 @@ export function RecitModele() {
         tl.fromTo(q(`.${styles.jauge}`), { scaleX: 0 }, { scaleX: 1, duration: 8.2 }, 0);
 
         const passer = (de: number, vers: number, pos: number) => {
-          tl.to(etapes[de], { autoAlpha: 0, y: -24, filter: "blur(6px)", duration: 0.3 }, pos);
-          tl.to(etapes[vers], { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.35, ease: "power2.out" }, pos + 0.3);
+          tl.to(etapes[de], { autoAlpha: 0, y: -24, duration: 0.3 }, pos);
+          tl.to(etapes[vers], { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, pos + 0.3);
           tl.to(numeros[de], { opacity: 0.35, duration: 0.3 }, pos);
           tl.to(numeros[vers], { opacity: 1, duration: 0.3 }, pos + 0.3);
         };
 
-        // Étape 1 : les entrepreneurs, dispersés, se rapprochent et forment un anneau.
+        // Étape 1 : les entrepreneurs, dispersés, se rejoignent ; chacun devient un secteur de l'anneau.
         q<SVGCircleElement>(".entrepreneur").forEach((p, i) => {
-          tl.to(p, { attr: { cx: ANNEAU[i][0], cy: ANNEAU[i][1] }, duration: 1, ease: "power3.inOut" }, 0.25 + (i % 5) * 0.04);
+          tl.to(p, { attr: { cx: ARRIVEES[i][0], cy: ARRIVEES[i][1] }, duration: 1, ease: "power3.inOut" }, 0.2 + (i % 5) * 0.05);
         });
-        tl.to(q(".lien"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.5, stagger: 0.03 }, 0.9);
+        tl.to(q(".associe"), { scale: 1, duration: 0.45, stagger: 0.035, ease: "power3.out" }, 1.05);
+        tl.to(q(".entrepreneur"), { autoAlpha: 0, duration: 0.25, stagger: 0.035 }, 1.1);
 
-        // Étape 2 : ils investissent ensemble, Greenpact s'allume.
+        // Étape 2 : ils investissent ensemble ; Greenpact apparaît au centre, l'anneau se referme.
         passer(0, 1, 1.7);
-        tl.to(q(".lien"), { autoAlpha: 0, duration: 0.3 }, 2.0);
-        tl.to(q(".gp-anneau"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 2.0);
-        tl.to(q(".gp"), { autoAlpha: 1, duration: 0.45, ease: "power2.out" }, 2.25);
-        tl.fromTo(q(".gp-coeur"), { scale: 0.6, svgOrigin: `${GP.x} ${GP.y}` }, { scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 2.25);
-        tl.to(q(".topo"), { autoAlpha: 1, duration: 0.6 }, 2.5);
+        tl.to(q(".coeur"), { scale: 1, duration: 0.5, ease: "power3.out" }, 2.0);
+        tl.to(q(".nom-gp"), { autoAlpha: 1, duration: 0.3 }, 2.3);
+        tl.to(q(".seuil"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.7, ease: "power2.inOut" }, 2.1);
 
-        // Étape 3 : trois branches portent le capital vers les studios et les participations directes.
+        // Étape 3 : le capital se répartit entre les deux studios et les participations directes,
+        // puis chaque branche déploie ses startups en demi-roue.
         passer(1, 2, 3.4);
-        tl.to(q(".branche"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.55, stagger: 0.1, ease: "power2.inOut" }, 3.8);
-        tl.to(q(".carte"), { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.1, ease: "power2.out" }, 4.15);
-        tl.to(q(".flux-branche"), { autoAlpha: 1, duration: 0.3 }, 4.3);
-        tl.to(q(".tige"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.35, stagger: 0.012 }, 4.5);
-        tl.to(q(".graine"), { scale: 1, duration: 0.35, stagger: 0.025, ease: "back.out(2.4)" }, 4.7);
+        tl.to(q(".branche"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.5, stagger: 0.08, ease: "power2.inOut" }, 3.75);
+        tl.to(q(".bloc"), { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power3.out" }, 4.1);
+        tl.to(q(".attache"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.2 }, 4.4);
+        tl.to(q(".moyeu"), { scale: 1, duration: 0.35, stagger: 0.08, ease: "power3.out" }, 4.45);
+        tl.to(q(".startup"), { scale: 1, duration: 0.4, stagger: 0.03, ease: "power3.out" }, 4.6);
 
-        // Étape 4 : tout converge vers le sol d'une industrie durable, porté par trois piliers.
+        // Étape 4 : tout converge vers le socle d'une industrie durable, et ses trois piliers.
         passer(2, 3, 6.0);
-        tl.to(q(".sol"), { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" }, 6.35);
-        tl.to(q(".descente"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.4, stagger: 0.08 }, 6.5);
-        tl.to(q(".flux-descente"), { autoAlpha: 1, duration: 0.3 }, 6.8);
-        tl.to(q(".pilier"), { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.12, ease: "power2.out" }, 6.9);
+        tl.to(q(".descente"), { strokeDashoffset: 0, autoAlpha: 1, duration: 0.35, stagger: 0.08 }, 6.35);
+        tl.to(q(".piste-socle"), { autoAlpha: 1, duration: 0.2 }, 6.45);
+        tl.to(q(".jauge-socle"), { scaleX: 1, duration: 0.7, ease: "power2.inOut" }, 6.55);
+        tl.to(q(".pilier"), { autoAlpha: 1, duration: 0.35, stagger: 0.12 }, 6.9);
         tl.to({}, { duration: 0.9 });
-
-        return () => vie.kill();
-      });
-
-      // Sans animation : les entrepreneurs sont déjà en anneau autour de Greenpact.
-      mm.add("(prefers-reduced-motion: reduce), (max-width: 899px)", () => {
-        racine.current?.querySelectorAll<SVGCircleElement>(".entrepreneur").forEach((p, i) => {
-          p.setAttribute("cx", String(ANNEAU[i][0]));
-          p.setAttribute("cy", String(ANNEAU[i][1]));
-        });
       });
     }, racine);
     return () => ctx.revert();
@@ -228,7 +193,6 @@ export function RecitModele() {
         Le modèle Greenpact
       </h2>
       <div ref={scene} className={styles.recit}>
-        <div className={styles.fond} aria-hidden="true" />
         <div className={`conteneur ${styles.grille}`}>
           <div className={styles.cote}>
             <div className={styles.progres} aria-hidden="true">
@@ -239,7 +203,7 @@ export function RecitModele() {
                   </li>
                 ))}
               </ol>
-              <span className={styles.rail}>
+              <span className={styles.piste}>
                 <span className={styles.jauge} />
               </span>
             </div>
@@ -257,202 +221,113 @@ export function RecitModele() {
             </div>
           </div>
 
-          <figure className={styles.schema}>
+          <figure className={styles.schema} onPointerLeave={(e) => e.pointerType === "mouse" && setActif(null)}>
             <svg
               viewBox={`0 0 ${W} ${H}`}
               role="img"
               aria-label="Schéma : des entrepreneurs se rassemblent dans Greenpact, qui investit via Hoji Ventures (IA), 4Elements (deeptech) et en direct dans des startups, pour une industrie compétitive, souveraine et durable"
             >
-              <defs>
-                <radialGradient id="rm-coeur" cx="38%" cy="32%" r="75%">
-                  <stop offset="0%" stopColor="#ffffff" />
-                  <stop offset="45%" stopColor="#edeae4" />
-                  <stop offset="100%" stopColor="#8ecaa9" />
-                </radialGradient>
-                <radialGradient id="rm-halo">
-                  <stop offset="0%" stopColor="#8ecaa9" stopOpacity="0.55" />
-                  <stop offset="60%" stopColor="#8ecaa9" stopOpacity="0.12" />
-                  <stop offset="100%" stopColor="#8ecaa9" stopOpacity="0" />
-                </radialGradient>
-                <radialGradient id="rm-graine" cx="35%" cy="30%" r="80%">
-                  <stop offset="0%" stopColor="#ffffff" />
-                  <stop offset="55%" stopColor="#cfe6d8" />
-                  <stop offset="100%" stopColor="#8ecaa9" />
-                </radialGradient>
-                <linearGradient id="rm-carte" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f6f4ef" />
-                  <stop offset="100%" stopColor="#dcd8cf" />
-                </linearGradient>
-                <linearGradient id="rm-verre" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#edeae4" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#edeae4" stopOpacity="0.04" />
-                </linearGradient>
-                <linearGradient id="rm-branche" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#edeae4" stopOpacity="0.85" />
-                  <stop offset="100%" stopColor="#8ecaa9" stopOpacity="0.55" />
-                </linearGradient>
-                <linearGradient id="rm-sol" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#8ecaa9" stopOpacity="0.32" />
-                  <stop offset="45%" stopColor="#8ecaa9" stopOpacity="0.1" />
-                  <stop offset="100%" stopColor="#8ecaa9" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="rm-crete" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#edeae4" stopOpacity="0" />
-                  <stop offset="20%" stopColor="#edeae4" stopOpacity="0.9" />
-                  <stop offset="80%" stopColor="#edeae4" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#edeae4" stopOpacity="0" />
-                </linearGradient>
-                <filter id="rm-lueur" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur stdDeviation="3.2" result="flou" />
-                  <feMerge>
-                    <feMergeNode in="flou" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-                <filter id="rm-relief" x="-30%" y="-30%" width="160%" height="190%">
-                  <feDropShadow dx="0" dy="10" stdDeviation="10" floodColor="#07140d" floodOpacity="0.45" />
-                </filter>
-                <linearGradient id="rm-fondu" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#fff" stopOpacity="0" />
-                  <stop offset="18%" stopColor="#fff" />
-                  <stop offset="82%" stopColor="#fff" />
-                  <stop offset="100%" stopColor="#fff" stopOpacity="0" />
-                </linearGradient>
-                <mask id="rm-bords" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
-                  <rect x="0" y="0" width={W} height={H} fill="url(#rm-fondu)" />
-                </mask>
-                <pattern id="rm-grain" width="18" height="18" patternUnits="userSpaceOnUse">
-                  <circle cx="1.5" cy="1.5" r="0.9" fill="#edeae4" fillOpacity="0.07" />
-                </pattern>
-              </defs>
-
-              {/* Matière : une trame discrète sur tout le schéma */}
-              <rect x="0" y="0" width={W} height={H} fill="url(#rm-grain)" />
-
-              {/* Lignes de niveau autour de Greenpact, comme sur une carte topographique */}
-              <g className="topo apparait">
-                <g className="topo-a">
-                  <ellipse cx={GP.x} cy={GP.y} rx={92} ry={84} className={styles.topo} />
-                  <ellipse cx={GP.x} cy={GP.y} rx={126} ry={112} className={styles.topo} strokeDasharray="2 7" />
-                </g>
-                <g className="topo-b">
-                  <ellipse cx={GP.x} cy={GP.y} rx={108} ry={98} className={styles.topo} strokeDasharray="14 10" />
-                </g>
-              </g>
-
-              {/* Sol de l'industrie durable */}
-              <g className="sol" mask="url(#rm-bords)">
-                <path d={SOL} fill="url(#rm-sol)" />
-                <path d={CRETE} fill="none" stroke="url(#rm-crete)" strokeWidth="1.6" />
+              {/* Greenpact : l'anneau des associés, un secteur par entrepreneur, autour du cœur */}
+              {DEPARTS.map((_, i) => (
                 <path
-                  d={`M0 ${SOL_Y + 34} C 140 ${SOL_Y + 20}, 260 ${SOL_Y + 46}, 380 ${SOL_Y + 32} S 540 ${SOL_Y + 22}, ${W} ${SOL_Y + 36}`}
-                  className={styles.strate}
+                  key={i}
+                  className={`associe ${styles.associe}`}
+                  d={secteur(GP.x, GP.y, R_ANNEAU[0], R_ANNEAU[1], i * PAS + ECART / 2, (i + 1) * PAS - ECART / 2)}
                 />
-                <path
-                  d={`M0 ${SOL_Y + 66} C 160 ${SOL_Y + 56}, 300 ${SOL_Y + 78}, 430 ${SOL_Y + 64} S 560 ${SOL_Y + 58}, ${W} ${SOL_Y + 68}`}
-                  className={styles.strate}
-                />
-              </g>
+              ))}
+              <circle className={`trace seuil ${styles.seuil}`} cx={GP.x} cy={GP.y} r={R_SEUIL} />
+              <circle className={`coeur ${styles.coeur}`} cx={GP.x} cy={GP.y} r={R_COEUR} />
+              <text className={`nom-gp ${styles.nomGp}`} x={GP.x} y={GP.y + 5} textAnchor="middle">
+                Greenpact
+              </text>
 
-              {/* Branches : Greenpact vers les cartes, avec le capital qui circule */}
+              {/* Branches : Greenpact vers les trois blocs */}
               {COLONNES.map((c) => (
-                <g key={c.id}>
-                  <path className="trace branche" d={branche(c.x)} fill="none" stroke="url(#rm-branche)" strokeWidth="2.4" strokeLinecap="round" />
-                  <path className={`flux flux-branche apparait ${styles.flux}`} d={branche(c.x)} fill="none" />
-                </g>
+                <path key={c.id} className={`trace branche ${styles.trait}`} d={branche(c.x)} />
               ))}
 
-              {/* Descentes vers le sol */}
               {COLONNES.map((c) => {
-                const d = `M${c.x} ${PIED + EVENTAIL + 22} V ${SOL_Y - 2}`;
+                const n = c.startups.length;
+                const pas = 180 / n;
                 return (
                   <g key={c.id}>
-                    <path className={`trace descente ${styles.descente}`} d={d} fill="none" />
-                    <path className={`flux flux-descente apparait ${styles.flux}`} d={d} fill="none" />
-                  </g>
-                );
-              })}
-
-              {/* Startups en éventail sous chaque carte */}
-              {COLONNES.map((c) => (
-                <g key={c.id}>
-                  {graines(c.x, c.n).map(([x, y], i) => (
-                    <g key={i}>
-                      <path className={`trace tige ${styles.tige}`} d={`M${c.x} ${PIED - 2} Q ${c.x} ${y - 6}, ${x} ${y}`} fill="none" />
-                      <g className="graine">
-                        <circle cx={x} cy={y} r={9} className="graine-lueur" fill="url(#rm-halo)" />
-                        <circle cx={x} cy={y} r={5.2} fill="url(#rm-graine)" filter="url(#rm-lueur)" />
-                      </g>
+                    {/* Bloc : studio (plein) ou participations directes (contour) */}
+                    <g className="bloc">
+                      <rect
+                        x={c.x - BLOC.l / 2}
+                        y={BLOC.y}
+                        width={BLOC.l}
+                        height={BLOC.h}
+                        rx={2}
+                        className={c.plein ? styles.blocPlein : styles.blocVide}
+                      />
+                      <text x={c.x} y={BLOC.y + 26} textAnchor="middle" className={c.plein ? styles.titreBloc : styles.titreBlocClair}>
+                        {c.titre}
+                      </text>
+                      <text x={c.x} y={BLOC.y + 43} textAnchor="middle" className={c.plein ? styles.sousBloc : styles.sousBlocClair}>
+                        {c.sous}
+                      </text>
                     </g>
-                  ))}
-                </g>
-              ))}
 
-              {/* Cartes en relief : les deux studios et les participations directes */}
-              {COLONNES.map((c) => (
-                <g key={c.id} className="carte" filter="url(#rm-relief)">
-                  <rect
-                    x={c.x - CARTE.l / 2}
-                    y={CARTE.y}
-                    width={CARTE.l}
-                    height={CARTE.h}
-                    rx={20}
-                    fill={c.plein ? "url(#rm-carte)" : "url(#rm-verre)"}
-                    className={c.plein ? undefined : styles.verre}
-                  />
-                  <rect
-                    x={c.x - CARTE.l / 2 + 1}
-                    y={CARTE.y + 1}
-                    width={CARTE.l - 2}
-                    height={CARTE.h / 2}
-                    rx={19}
-                    className={c.plein ? styles.reflet : styles.refletVerre}
-                  />
-                  <circle cx={c.x - CARTE.l / 2 + 18} cy={CARTE.y + CARTE.h / 2} r={5} className={c.plein ? styles.pastille : styles.pastilleClaire} />
-                  <text x={c.x - CARTE.l / 2 + 31} y={CARTE.y + 30} className={c.plein ? styles.titreCarte : styles.titreCarteClair}>
-                    {c.titre}
-                  </text>
-                  <text x={c.x - CARTE.l / 2 + 31} y={CARTE.y + 47} className={c.plein ? styles.sousCarte : styles.sousCarteClair}>
-                    {c.sous}
-                  </text>
-                </g>
-              ))}
+                    {/* Startups : une demi-roue sous le bloc, un secteur par startup */}
+                    <path className={`trace attache ${styles.trait}`} d={`M ${c.x} ${BLOC.y + BLOC.h} V ${EVENTAIL.y - 15}`} />
+                    <g className={`eventail-${c.id}`}>
+                      {c.startups.map((nom, i) => {
+                        const a1 = 90 + i * pas + ECART / 2;
+                        const a2 = 90 + (i + 1) * pas - ECART / 2;
+                        const cle = `${c.id}-${i}`;
+                        return (
+                          <path
+                            key={cle}
+                            className={`startup ${styles.startup} ${actif === cle ? styles.actif : actif ? styles.attenue : ""}`}
+                            style={{ transformOrigin: `${c.x}px ${EVENTAIL.y}px` }}
+                            d={secteur(c.x, EVENTAIL.y, EVENTAIL.r[0], EVENTAIL.r[1], a1, a2)}
+                            onPointerEnter={(e) => e.pointerType === "mouse" && setActif(cle)}
+                            onClick={() => setActif(cle)}
+                          >
+                            <title>{nom}</title>
+                          </path>
+                        );
+                      })}
+                      <circle className={`moyeu ${styles.moyeu}`} cx={c.x} cy={EVENTAIL.y} r={15} />
+                      <text className={`moyeu ${styles.compte}`} x={c.x} y={EVENTAIL.y + 4} textAnchor="middle">
+                        {n}
+                      </text>
+                    </g>
 
-              {/* Greenpact : un cœur lumineux, son halo et l'anneau des associés */}
-              <g className="gp apparait">
-                <circle cx={GP.x} cy={GP.y} r={GP.r + 30} className="halo" fill="url(#rm-halo)" />
-                <circle cx={GP.x} cy={GP.y} r={GP.r} className="gp-coeur" fill="url(#rm-coeur)" filter="url(#rm-lueur)" />
-                <text x={GP.x} y={GP.y + 5} textAnchor="middle" className={styles.nomGp}>
-                  Greenpact
-                </text>
-              </g>
-              <circle className={`trace gp-anneau ${styles.anneau}`} cx={GP.x} cy={GP.y} r={ORBITE} fill="none" />
-
-              {/* Les entrepreneurs, reliés entre eux une fois rassemblés ; l'ensemble tourne lentement */}
-              <g className="orbite" filter="url(#rm-lueur)">
-                {ANNEAU.map(([x, y], i) => {
-                  const [x2, y2] = ANNEAU[(i + 1) % ANNEAU.length];
-                  return <path key={i} className={`trace lien ${styles.lien}`} d={`M${x} ${y} L ${x2} ${y2}`} />;
-                })}
-                {DEPARTS.map(([x, y], i) => (
-                  <circle key={i} className={`entrepreneur ${styles.entrepreneur}`} cx={x} cy={y} r={i % 3 === 0 ? 5 : 3.6} />
-                ))}
-              </g>
-
-              {/* Les trois piliers, posés sur le sol */}
-              {COLONNES.map((c, i) => {
-                // Pastille + mot centrés ensemble dans la capsule (largeur du mot estimée).
-                const debut = c.x - (16 + PILIERS[i].length * 7.4) / 2;
-                return (
-                  <g key={c.id} className="pilier">
-                    <rect x={c.x - 66} y={SOL_Y + 26} width={132} height={36} rx={18} className={styles.pilierFond} />
-                    <circle cx={debut + 4} cy={SOL_Y + 44} r={4} className={styles.pastilleClaire} filter="url(#rm-lueur)" />
-                    <text x={debut + 16} y={SOL_Y + 49} className={styles.pilier}>
-                      {PILIERS[i]}
-                    </text>
+                    {/* Descente vers le socle */}
+                    <path className={`trace descente ${styles.trait}`} d={`M ${c.x} ${EVENTAIL.y + EVENTAIL.r[1] + 34} V ${SOCLE_Y - 8}`} />
                   </g>
                 );
               })}
+
+              {/* Nom de la startup survolée, sous les demi-roues */}
+              {(() => {
+                const c = actif ? COLONNES.find((col) => actif.startsWith(col.id + "-")) : null;
+                const nom = c ? c.startups[Number(actif!.slice(c.id.length + 1))] : "";
+                return (
+                  <text className={styles.legende} x={c ? c.x : W / 2} y={EVENTAIL.y + EVENTAIL.r[1] + 22} textAnchor="middle" aria-hidden="true">
+                    {nom}
+                  </text>
+                );
+              })()}
+
+              {/* Industrie durable : un socle, comme une jauge, et trois piliers */}
+              <rect x={40} y={SOCLE_Y - 2} width={W - 80} height={4} className={`piste-socle ${styles.piste2}`} />
+              <rect x={40} y={SOCLE_Y - 2} width={W - 80} height={4} className={`jauge-socle ${styles.socle}`} />
+              {COLONNES.map((c, i) => (
+                <g key={c.id} className="pilier">
+                  <rect x={c.x - 1} y={SOCLE_Y + 2} width={2} height={14} className={styles.repere} />
+                  <text x={c.x} y={SOCLE_Y + 42} textAnchor="middle" className={styles.pilier}>
+                    {PILIERS[i]}
+                  </text>
+                </g>
+              ))}
+
+              {/* Les entrepreneurs, au départ dispersés */}
+              {DEPARTS.map(([x, y], i) => (
+                <circle key={i} className={`entrepreneur ${styles.entrepreneur}`} cx={x} cy={y} r={i % 3 === 0 ? 5 : 3.8} />
+              ))}
             </svg>
           </figure>
         </div>

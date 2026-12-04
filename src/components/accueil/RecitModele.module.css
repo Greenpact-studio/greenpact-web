@@ -1,7 +1,4 @@
 .recit {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
   background: var(--vert);
   color: var(--clair);
   min-height: 100svh;
@@ -9,30 +6,18 @@
   align-items: center;
   padding-block: calc(var(--header-h) + 2rem) clamp(3rem, 6vh, 5rem);
 }
-/* Profondeur : deux nappes de lumière douces derrière le schéma */
-.fond {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 55% at 72% 30%, rgba(142, 202, 169, 0.16), transparent 70%),
-    radial-gradient(45% 40% at 78% 92%, rgba(142, 202, 169, 0.1), transparent 70%),
-    radial-gradient(50% 60% at 8% 80%, rgba(0, 0, 0, 0.18), transparent 70%);
-}
 .grille {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: clamp(2.5rem, 6vw, 6rem);
   align-items: center;
 }
 
-/* Côté texte : un repère d'étape au-dessus du récit */
+/* Repère d'étape : numéros et jauge, comme sur la page Thèse d'investissement */
 .progres {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  max-width: 18rem;
+  display: grid;
+  gap: 0.85rem;
+  max-width: 17rem;
   margin-bottom: clamp(1.75rem, 3.5vh, 2.5rem);
 }
 .progres ol {
@@ -45,24 +30,19 @@
 .numero {
   font-size: var(--t-small);
   font-weight: 500;
-  letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
   color: var(--clair);
 }
-.rail {
-  position: relative;
+.piste {
   display: block;
-  height: 2px;
-  border-radius: 2px;
+  height: 4px;
   background: var(--clair-15);
-  overflow: hidden;
 }
 .jauge {
-  position: absolute;
-  inset: 0;
+  display: block;
+  height: 100%;
+  background: var(--clair);
   transform-origin: left center;
-  background: linear-gradient(90deg, #8ecaa9, var(--clair));
-  border-radius: inherit;
 }
 
 .pile {
@@ -98,113 +78,117 @@
 .schema svg {
   width: 100%;
   height: auto;
-  max-height: 80svh;
+  max-height: 78svh;
   overflow: visible;
   font-family: var(--font);
 }
 
-/* ─── Schéma ─── */
-.topo {
-  fill: none;
-  stroke: var(--clair-15);
-  stroke-width: 1;
-}
-.anneau {
-  stroke: var(--clair-60);
-  stroke-width: 1.2;
-}
-.lien {
-  fill: none;
-  stroke: rgba(var(--clair-rgb), 0.45);
-  stroke-width: 1;
-  stroke-linecap: round;
-}
+/* ─── Schéma : formes pleines en lin, opacités graduées ─── */
 .entrepreneur {
   fill: var(--clair);
 }
-/* Grains de lumière qui parcourent les branches */
-.flux {
-  stroke: #ffffff;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 31.9;
-  opacity: 0.9;
+.associe {
+  fill: var(--clair);
+  opacity: 0.66;
 }
-.tige {
-  stroke: rgba(var(--clair-rgb), 0.38);
-  stroke-width: 1;
-  stroke-linecap: round;
-}
-.descente {
-  stroke: rgba(142, 202, 169, 0.55);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-.strate {
+.seuil {
   fill: none;
-  stroke: rgba(142, 202, 169, 0.18);
-  stroke-width: 1;
+  stroke: var(--clair);
+  stroke-width: 1.6;
 }
-
-.nomGp {
-  fill: var(--vert);
-  font-size: 15.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-/* Cartes : volume clair pour les studios, verre dépoli pour les participations directes */
-.verre {
-  stroke: rgba(var(--clair-rgb), 0.45);
-  stroke-width: 1;
-}
-.reflet {
-  fill: #ffffff;
-  opacity: 0.35;
-}
-.refletVerre {
-  fill: #ffffff;
-  opacity: 0.05;
-}
-.pastille {
-  fill: #2f7a52;
-}
-.pastilleClaire {
-  fill: #8ecaa9;
-}
-.titreCarte,
-.titreCarteClair {
-  font-size: 14.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.titreCarte {
-  fill: var(--vert);
-}
-.titreCarteClair {
+.coeur {
   fill: var(--clair);
 }
-.sousCarte,
-.sousCarteClair {
+.nomGp {
+  fill: var(--vert);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.trait {
+  fill: none;
+  stroke: var(--clair-60);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.blocPlein {
+  fill: var(--clair);
+}
+.blocVide {
+  fill: var(--vert);
+  stroke: var(--clair);
+  stroke-width: 1.2;
+}
+.titreBloc,
+.titreBlocClair {
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.titreBloc {
+  fill: var(--vert);
+}
+.titreBlocClair {
+  fill: var(--clair);
+}
+.sousBloc,
+.sousBlocClair {
   font-size: 10.5px;
   font-weight: 400;
 }
-.sousCarte {
+.sousBloc {
   fill: var(--vert-70);
 }
-.sousCarteClair {
+.sousBlocClair {
   fill: var(--clair-60);
 }
 
-/* Piliers posés sur le sol */
-.pilierFond {
-  fill: rgba(var(--clair-rgb), 0.08);
-  stroke: rgba(var(--clair-rgb), 0.35);
+/* Demi-roues des startups : un secteur par startup ; au survol, il s'avance */
+.startup {
+  transform-box: view-box;
+  fill: var(--clair);
+  opacity: 0.66;
+  cursor: pointer;
+  transition: opacity 0.45s var(--ease), scale 0.45s var(--ease);
+}
+.actif {
+  opacity: 1;
+  scale: 1.06;
+}
+.attenue {
+  opacity: 0.22;
+}
+.moyeu {
+  fill: var(--vert);
+  stroke: var(--clair-30);
   stroke-width: 1;
+}
+.compte {
+  fill: var(--clair);
+  stroke: none;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.legende {
+  fill: var(--clair);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.piste2 {
+  fill: var(--clair-15);
+}
+.socle {
+  fill: var(--clair);
+}
+.repere {
+  fill: var(--clair-60);
 }
 .pilier {
   fill: var(--clair);
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 500;
 }
 
@@ -235,6 +219,9 @@
   .schema {
     margin-top: 1rem;
   }
+  .entrepreneur {
+    display: none;
+  }
 }
 
 /* Sans animation (réglage système) : les étapes s'empilent, comme sur mobile. */
@@ -253,5 +240,8 @@
   }
   .etape {
     position: static;
+  }
+  .entrepreneur {
+    display: none;
   }
 }

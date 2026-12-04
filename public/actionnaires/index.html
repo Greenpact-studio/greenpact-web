@@ -112,6 +112,13 @@ p{margin:0}
 #scrim{display:none}
 .side{position:sticky;top:0;height:100vh;background:var(--forest);color:var(--linen);display:flex;flex-direction:column;padding:30px 22px 24px;overflow:hidden}
 .side .brand-logo{display:block;width:178px;height:auto;max-width:100%;margin:2px 4px 6px}
+/* Bonnet de Noël sur le G du logo : du 1er décembre au 6 janvier (classe ajoutée par le script), tombe une fois à l'ouverture. */
+.brand-noel{position:relative;display:block;width:178px;max-width:100%;margin:2px 4px 6px}
+.brand-noel .brand-logo{width:100%;margin:0}
+.brand-noel .bonnet{display:none;position:absolute;left:-3px;top:-20px;width:26px;height:24px;pointer-events:none;transform-origin:50% 100%;transform:rotate(-14deg)}
+body.noel .brand-noel .bonnet{display:block;animation:bonnet-chute 1.2s cubic-bezier(.3,.7,.4,1) .5s both}
+@keyframes bonnet-chute{0%{transform:translateY(-46px) rotate(12deg);opacity:0}35%{opacity:1}62%{transform:translateY(0) rotate(-4deg)}78%{transform:translateY(-4px) rotate(-20deg)}90%{transform:translateY(0) rotate(-11deg)}100%{transform:translateY(0) rotate(-14deg)}}
+@media (prefers-reduced-motion:reduce){body.noel .brand-noel .bonnet{animation:none}}
 .side .tag{font-size:.78rem;color:rgba(237,234,228,.6);margin:0 4px 34px}
 .nav{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
 .nav a{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:10px;text-decoration:none;color:rgba(237,234,228,.78);font-weight:500;font-size:.93rem;transition:background .2s,color .2s}
@@ -1048,7 +1055,7 @@ i.val{background:var(--ton,#2f6b4f)}
 
 <div class="shell">
   <aside class="side" aria-label="Navigation">
-    <img class="brand-logo" id="side-logo" alt="Greenpact">
+    <span class="brand-noel"><img class="brand-logo" id="side-logo" alt="Greenpact"><svg class="bonnet" viewBox="0 0 26 24" aria-hidden="true"><g transform="translate(26 0) scale(-1 1)"><path d="M3 19 C5 10 10 3 17 2 C21 1.5 24 4 23.5 9 C21 7 19 7 18 9 L20 19 Z" fill="#b8322f"/><path d="M17 2 C14 4 12 10 12 19 L9 19 C9 11 12 4 17 2 Z" fill="#000" opacity=".12"/><rect x="1.5" y="17.5" width="20" height="5" rx="2.5" fill="#edeae4"/><circle cx="23" cy="10.5" r="2.6" fill="#edeae4"/></g></svg></span>
     <div class="tag">Holding d'investissement à impact</div>
     <nav class="nav" id="nav"></nav>
     <div class="seal-card">
@@ -2203,6 +2210,7 @@ async function initEnLigne(){
   S.ready=true; S.animate=true; render();
 }
 async function init(){
+  { const d=new Date(), m=d.getMonth(), j=d.getDate(); if(m===11 || (m===0 && j<=6)) document.body.classList.add("noel"); }
   $("#side-logo").src=ASSETS.logo_light; $("#curtain-logo").src=ASSETS.logo_light;
   let seen=false; try{ seen=sessionStorage.getItem("gp-curtain")==="1"; sessionStorage.setItem("gp-curtain","1"); }catch{}
   const cur=$("#curtain");

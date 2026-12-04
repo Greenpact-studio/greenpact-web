@@ -12,9 +12,42 @@
   gap: clamp(2.5rem, 6vw, 6rem);
   align-items: center;
 }
+
+/* Repère d'étape : numéros et jauge, comme sur la page Thèse d'investissement */
+.progres {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 17rem;
+  margin-bottom: clamp(1.75rem, 3.5vh, 2.5rem);
+}
+.progres ol {
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.numero {
+  font-size: var(--t-small);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--clair);
+}
+.piste {
+  display: block;
+  height: 4px;
+  background: var(--clair-15);
+}
+.jauge {
+  display: block;
+  height: 100%;
+  background: var(--clair);
+  transform-origin: left center;
+}
+
 .pile {
   position: relative;
-  min-height: 30rem;
+  min-height: 27rem;
 }
 .etape {
   position: absolute;
@@ -50,34 +83,36 @@
   font-family: var(--font);
 }
 
-/* Traits : un seul trait fin et régulier */
-.ligne {
+/* ─── Schéma : formes pleines en lin, opacités graduées ─── */
+.entrepreneur {
+  fill: var(--clair);
+}
+.associe {
+  fill: var(--clair);
+  opacity: 0.66;
+}
+.seuil {
+  fill: none;
+  stroke: var(--clair);
+  stroke-width: 1.6;
+}
+.coeur {
+  fill: var(--clair);
+}
+.nomGp {
+  fill: var(--vert);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.trait {
+  fill: none;
   stroke: var(--clair-60);
   stroke-width: 1.2;
   stroke-linecap: round;
-}
-.socle {
-  stroke: var(--clair);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-.schema :global(.gp-anneau) {
-  stroke: var(--clair);
-  stroke-width: 1.6;
-}
-.schema :global(.gp-coeur) {
-  fill: var(--clair);
-}
-.plein {
-  fill: var(--clair);
+  stroke-linejoin: round;
 }
 
-/* Textes du schéma */
-.nomGp {
-  fill: var(--vert);
-  font-size: 17px;
-  font-weight: 500;
-}
 .blocPlein {
   fill: var(--clair);
 }
@@ -99,13 +134,56 @@
 }
 .sousBloc,
 .sousBlocClair {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 400;
 }
 .sousBloc {
   fill: var(--vert-70);
 }
 .sousBlocClair {
+  fill: var(--clair-60);
+}
+
+/* Demi-roues des startups : un secteur par startup ; au survol, il s'avance */
+.startup {
+  transform-box: view-box;
+  fill: var(--clair);
+  opacity: 0.66;
+  cursor: pointer;
+  transition: opacity 0.45s var(--ease), scale 0.45s var(--ease);
+}
+.actif {
+  opacity: 1;
+  scale: 1.06;
+}
+.attenue {
+  opacity: 0.22;
+}
+.moyeu {
+  fill: var(--vert);
+  stroke: var(--clair-30);
+  stroke-width: 1;
+}
+.compte {
+  fill: var(--clair);
+  stroke: none;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.legende {
+  fill: var(--clair);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.piste2 {
+  fill: var(--clair-15);
+}
+.socle {
+  fill: var(--clair);
+}
+.repere {
   fill: var(--clair-60);
 }
 .pilier {
@@ -123,6 +201,9 @@
   .grille {
     grid-template-columns: 1fr;
   }
+  .progres {
+    display: none;
+  }
   .pile {
     min-height: 0;
     display: flex;
@@ -138,12 +219,18 @@
   .schema {
     margin-top: 1rem;
   }
+  .entrepreneur {
+    display: none;
+  }
 }
 
 /* Sans animation (réglage système) : les étapes s'empilent, comme sur mobile. */
 @media (prefers-reduced-motion: reduce) {
   .recit {
     min-height: 0;
+  }
+  .progres {
+    display: none;
   }
   .pile {
     min-height: 0;
@@ -153,5 +240,8 @@
   }
   .etape {
     position: static;
+  }
+  .entrepreneur {
+    display: none;
   }
 }

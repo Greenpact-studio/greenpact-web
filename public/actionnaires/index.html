@@ -401,6 +401,8 @@ dialog::backdrop{background:rgba(14,32,24,.5);backdrop-filter:blur(2px)}
 .dr-close{position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:rgba(237,234,228,.92);color:#1c3a2b;cursor:pointer;font-size:1.1rem}
 .dr-body{padding:24px 28px 40px;display:flex;flex-direction:column;gap:22px}
 .dr-body .via{font-size:.8rem;color:var(--muted)}
+.dr-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.dr-top .nuance{font-size:.8rem;text-align:right}
 .dr-body h2{font-size:1.6rem;margin-top:2px}
 .dr-body .lead{color:var(--muted);margin-top:8px}
 .impact-hero{background:var(--forest);color:var(--linen);border-radius:16px;padding:18px 20px}
@@ -1412,7 +1414,7 @@ function openDetail(id){
     <button class="dr-close" data-act="close-drawer" aria-label="Fermer">×</button>
     <div class="cover dr-cover ${coverClass(h)}">${phEl(h)}<span class="lg">${logoChip(h.id)}</span>${h.phase?`<span class="stage">${esc(phaseLabel(h.phase))}</span>`:""}</div>
     <div class="dr-body">
-      <div><span class="via">${esc(viaLabel(h))}${nuance(esc(h.theme||""))}</span><h2>${esc(h.name)}</h2>${h.description?`<p class="lead">${esc(h.description)}</p>`:""}</div>
+      <div><div class="dr-top"><span class="via">${esc(viaLabel(h))}</span>${h.theme?`<em class="nuance">${esc(h.theme)}</em>`:""}</div><h2>${esc(h.name)}</h2>${h.description?`<p class="lead">${esc(h.description)}</p>`:""}</div>
       ${h.impactFigure?`<div class="impact-hero"><div class="ih-top"><b>${esc(h.impactFigure)}</b>${proofBadge(h.proof)}</div><span>${esc(h.impactLabel||"")}</span>${h.mission?`<p>${esc(h.mission)}</p>`:""}</div>`:(h.mission?`<div class="memo"><b>Impact recherché</b>${esc(h.mission)}</div>`:"")}
       ${facts.length?`<dl class="facts" style="margin:0">${facts.map(f=>`<div><dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd></div>`).join("")}</dl>`:""}
       ${(h.highlights||[]).length?`<div><h3 style="margin-bottom:14px">Dernières avancées</h3><ul class="timeline">${h.highlights.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}

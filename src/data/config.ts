@@ -25,8 +25,9 @@ export const SITE = {
 };
 
 // Espace investisseur : le bouton de l'en-tête mène directement à l'application
-// des actionnaires (dossier public/actionnaires/, code source dans le dépôt
-// greenpact-investisseurs), qui s'ouvre sur la page de connexion par lien e-mail.
+// des actionnaires, publiée dans www/actionnaires par le dépôt greenpact-investisseurs
+// (mise en ligne automatique à chaque fusion), qui s'ouvre sur la page de connexion.
+// Ce site ne contient plus de copie de l'espace : elle écrasait la version en ligne.
 // L'ancienne adresse /espace-investisseur/ y est redirigée (public/.htaccess).
 export const ESPACE_INVESTISSEUR = {
   href: "/actionnaires/",

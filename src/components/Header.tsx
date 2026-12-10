@@ -68,7 +68,7 @@ export function Header() {
           </ul>
         </nav>
 
-        {/* L'espace est une application à part (public/actionnaires/) : lien classique, pas de navigation Next. */}
+        {/* L'espace est une application à part (www/actionnaires, dépôt greenpact-investisseurs) : lien classique, pas de navigation Next. */}
         <a href={ESPACE_INVESTISSEUR.href} className={styles.espace}>
           <Cadenas />
           {ESPACE_INVESTISSEUR.label}

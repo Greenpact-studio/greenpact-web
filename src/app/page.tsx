@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HeroPhoto } from "@/components/HeroPhoto";
 import { Hero } from "@/components/accueil/Hero";
+import { VideoPresentation } from "@/components/accueil/VideoPresentation";
 import { RecitModele } from "@/components/accueil/RecitModele";
 import { Chiffres } from "@/components/accueil/Chiffres";
 import { VentureStudio } from "@/components/accueil/VentureStudio";
@@ -20,6 +21,7 @@ export default function Accueil() {
       <link rel="preload" as="image" href="/images/hero-foret.webp" fetchPriority="high" />
       <HeroPhoto />
       <Hero />
+      <VideoPresentation />
       <RecitModele />
       <Chiffres />
       <VentureStudio />

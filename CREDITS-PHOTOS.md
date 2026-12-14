@@ -38,7 +38,3 @@ Aucune image Unsplash+ (payante). Fichiers convertis en WebP dans `public/images
 | `condition-modeles.webp` | Thèse d'investissement, condition 06 | Drapeaux |
 | `bluefins-equipe.webp` | Thèse d'impact, page Bluefins | L'équipe de Bluefins |
 | `bluefins-infographie.webp` | Thèse d'impact, page Bluefins | Infographie Le Parisien (27 février 2025, source : Bluefins), bas de l'image recadré ; crédit affiché sous l'image |
-
-## Vignette vidéo
-
-`video-manu.webp` (accueil, bande « Greenpact en 1 minute ») : image du short YouTube « Présentation Greenpact 2026 » (chaîne d'Emmanuel Gonon, contenu Greenpact), 576 × 1024, récupérée le 2026-12-14.
